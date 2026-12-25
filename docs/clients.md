@@ -70,7 +70,7 @@ claude mcp add --transport http leadreef https://api.leadreef.ai/mcp
 
 ## Claude Code plugin
 
-Installs the server plus the find-leads skill from this repository.
+Installs the server plus the find-leads and build-site skills from this repository.
 
 ```
 /plugin marketplace add LeadReef/leadreef-mcp

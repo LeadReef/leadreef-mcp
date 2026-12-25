@@ -9,7 +9,7 @@
     {
       "name": "leadreef",
       "source": ".",
-      "description": "LeadReef MCP server plus a workflow skill: find local businesses with no website or a weak one, read their contacts and write the pitch.",
+      "description": "LeadReef MCP server plus two workflow skills: find local businesses with no website or a weak one and read their contacts, then build each lead a prototype site and draft the pitch.",
       "category": "productivity",
       "homepage": "https://leadreef.ai/mcp"
     }

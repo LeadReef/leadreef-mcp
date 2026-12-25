@@ -20,28 +20,33 @@ Check saved leads first: if the user may already have a search for that city, ca
 
 ## Running the search
 
-1. Call `start_search` with `business_type`, `country` and `location`. Use `website_status` to match the request: `no_website`, `weak_website` or `both`. `sources` picks where to look (`maps`, `recent_ads`, `open_web`); Recent Ads and Open Web need Pro or Scale and cost more, so mention it in the estimate. Pass an `idempotency_key` so a retry does not start a second search.
+1. Call `start_search` with `business_type`, `country` and `location`. A search always returns businesses with no website and with a weak one; do not pass `website_status` or `contacts_filter` (they are rejected). `sources` picks where to look (`maps`, `recent_ads`, `open_web`); Recent Ads and Open Web need Pro or Scale and cost more, so mention it in the estimate. Recent Ads finds businesses already paying for ads, an easier sell when their site is weak. Pass an `idempotency_key` so a retry does not start a second search.
 2. Call `get_search` with the returned `search_id` and `wait_seconds: 25`. Repeat until `status` is `done` or `done_empty`, waiting `poll_again_after_seconds` between calls. Tell the user it is running; do not start another search meanwhile.
-3. If it ends `done_empty`, say so and suggest a nearby city, a related business type or `website_status: both`.
+3. If it ends `done_empty`, say so and suggest a nearby city, a related business type or another source. If `incomplete` is true, a source could not be searched and its credits were returned; say which (`sources_unavailable`).
 
 ## Presenting leads
 
 - Show a short table: business, city, website or "no website", the main problem, rating. Keep the order LeadReef returns; it puts the best opportunities first.
 - Offer the next page instead of dumping every lead.
-- To narrow a long list, pass filters to `get_search` or `list_leads`: `has_email`, `has_phone`, `problem`, `min_score`, `query`.
+- To match the request ("no website", "weak site") or narrow a long list, pass filters to `get_search` or `list_leads`: `problem` (`no_website`, `weak_website`, `site_not_working`), `has_email`, `has_phone`, `min_score`, `query`.
 - Call `get_lead` only for the leads the user picks, and `get_lead_contacts` only when they want to reach out.
 
 ## Writing the pitch
 
 - Use only facts from `get_lead` and `get_lead_contacts`: the business name, what is wrong with its site or that it has none, its rating and reviews. Never invent a problem, a number or a contact.
 - Keep a first email under 90 words, name one specific thing, and end with a question.
-- LeadReef and this skill never send anything. Hand the draft to the user to send.
+- To keep the draft with the lead in LeadReef, call `save_outreach`. LeadReef and this skill never send anything. Hand the draft to the user to send.
+
+## Next step: a prototype site
+
+When the user wants to show the lead what a new site could look like, follow the build-site skill (`skills/build-site/SKILL.md`): pick a style with `choose_style`, build, check and send the preview link with the pitch.
 
 ## Errors
 
 - `INSUFFICIENT_CREDITS`: nothing was charged. Tell the user their balance and link https://leadreef.ai/pricing.
 - `FREE_QUOTA_EXHAUSTED`: the daily free search is used. Give `resets_at` and offer to work with saved leads.
-- `PLAN_REQUIRED`: the request needs a paid plan or a supported free pair. Name `required_plan`.
+- `PLAN_REQUIRED`: the request needs a paid plan, a supported free pair, or Pro or Scale for Recent Ads and Open Web. Name `required_plan`.
+- `PAYMENT_FAILED`: the last subscription payment failed and credits are paused. Nothing was charged; the user updates the payment method in Settings → Subscription.
 - `RATE_LIMITED`: wait `retry_after_seconds`, then retry once.
 - `SEARCH_FAILED`: any credits were returned. Offer to start the search again.
 - `401 invalid_token`: ask the user to reconnect LeadReef in their app.

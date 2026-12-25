@@ -1,7 +1,7 @@
 {
   "name": "leadreef",
-  "version": "1.1.0",
-  "description": "Find local businesses with no website or a weak one, read their contacts and write the pitch.",
+  "version": "1.4.0",
+  "description": "Find local businesses with no website or a weak one, read their contacts, then build each lead a prototype site and draft the pitch.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
     "leadreef": {

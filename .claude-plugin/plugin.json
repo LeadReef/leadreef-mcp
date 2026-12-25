@@ -1,7 +1,7 @@
 {
   "name": "leadreef",
-  "version": "1.1.0",
-  "description": "Find local businesses with no website or a weak one, read their contacts and write the pitch, from Claude Code.",
+  "version": "1.4.0",
+  "description": "Find local businesses with no website or a weak one, read their contacts, then build each lead a prototype site and draft the pitch, from Claude Code.",
   "author": {
     "name": "LeadReef",
     "email": "support@leadreef.ai",
@@ -10,5 +10,5 @@
   "homepage": "https://leadreef.ai/mcp",
   "repository": "https://github.com/LeadReef/leadreef-mcp",
   "license": "MIT",
-  "keywords": ["mcp", "lead-generation", "local-business", "web-design", "leads", "prospecting"]
+  "keywords": ["mcp", "lead-generation", "local-business", "web-design", "leads", "prospecting", "website-builder", "prototype"]
 }
