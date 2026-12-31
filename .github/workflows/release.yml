@@ -1,0 +1,56 @@
+# Publishes a GitHub release when a commit on main brings a new version.
+# The version comes from server.json; the notes are its section in CHANGELOG.md.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create the release if this version has none
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          version=$(jq -er .version server.json)
+          if ! [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error file=server.json::\"$version\" is not a version like 1.4.0"
+            exit 1
+          fi
+
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "v$version is already released."
+            exit 0
+          fi
+
+          for file in gemini-extension.json .claude-plugin/plugin.json; do
+            other=$(jq -er .version "$file")
+            if [[ $other != "$version" ]]; then
+              echo "::error file=$file::version is $other, but server.json says $version"
+              exit 1
+            fi
+          done
+
+          awk -v heading="## $version" '
+            /^## / { inside = ($0 == heading || index($0, heading " ") == 1); next }
+            inside
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error file=CHANGELOG.md::no notes under \"## $version\""
+            exit 1
+          fi
+
+          gh release create "v$version" --title "v$version" --notes-file "$RUNNER_TEMP/notes.md" --target "$GITHUB_SHA"
